@@ -1,0 +1,71 @@
+<div class="history-page">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-logo">BP</span>
+      <span>Banco Pichincha</span>
+    </div>
+    <nav class="nav">
+      <a routerLink="/dashboard" class="nav-link">Dashboard</a>
+      <a routerLink="/history" class="nav-link active">Historial</a>
+      <a routerLink="/conversor" class="nav-link">Conversor</a>
+    </nav>
+    <div class="user-area">
+      <span class="username">{{ username() }}</span>
+      <button class="btn btn-outline" (click)="logout()">Salir</button>
+    </div>
+  </header>
+
+  <main class="content">
+    <div class="page-header">
+      <div>
+        <h2>Historial de Operaciones</h2>
+        <p>Todas tus conversiones de moneda registradas</p>
+      </div>
+      <div class="filters">
+        @for (f of monedas; track f) {
+          <button
+            class="filter-btn"
+            [class.active]="filterMoneda() === f"
+            (click)="setFilter(f)"
+          >
+            {{ f === 'ALL' ? 'Todas' : f }}
+          </button>
+        }
+      </div>
+    </div>
+
+    @if (loading()) {
+      <div class="loading-state">Cargando historial...</div>
+    } @else if (filtradas().length === 0) {
+      <div class="empty-state">
+        <div class="empty-icon">💱</div>
+        <p>No hay operaciones con ese filtro</p>
+        <a routerLink="/conversor" class="btn btn-primary" style="display:inline-block;margin-top:12px">Realizar conversión</a>
+      </div>
+    } @else {
+      <div class="ops-grid">
+        @for (op of filtradas(); track op.id) {
+          <div class="op-card card">
+            <div class="op-header">
+              <span class="op-id">#{{ op.id }}</span>
+              <span class="op-date">{{ op.fechaProceso | date:'dd MMM yyyy, HH:mm' }}</span>
+            </div>
+            <div class="op-user">{{ op.nombreUsuario }}</div>
+            <div class="op-conversion">
+              <div class="op-amount from">
+                <span class="amount-val">{{ formatMonto(op.montoInicial) }}</span>
+                <span class="currency">{{ op.monedaOrigen }}</span>
+              </div>
+              <div class="op-arrow">→</div>
+              <div class="op-amount to">
+                <span class="amount-val gold">{{ formatMonto(op.montoFinal) }}</span>
+                <span class="currency dest">{{ op.monedaDestino }}</span>
+              </div>
+            </div>
+            <div class="op-tasa">Tasa: 1 {{ op.monedaOrigen }} = {{ op.tipoCambio }} {{ op.monedaDestino }}</div>
+          </div>
+        }
+      </div>
+    }
+  </main>
+</div>

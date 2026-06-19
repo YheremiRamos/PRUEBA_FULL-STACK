@@ -1,0 +1,96 @@
+{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "version": 1,
+  "newProjectRoot": "projects",
+  "projects": {
+    "shell-app": {
+      "projectType": "application",
+      "root": "",
+      "sourceRoot": "src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular-architects/native-federation:build",
+          "options": {
+            "target": "shell-app:_esbuild:production"
+          },
+          "configurations": {
+            "production": {
+              "target": "shell-app:_esbuild:production"
+            },
+            "development": {
+              "target": "shell-app:_esbuild:development"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "_esbuild": {
+          "builder": "@angular-devkit/build-angular:application",
+          "options": {
+            "outputPath": "dist/shell-app",
+            "index": "src/index.html",
+            "polyfills": ["es-module-shims", "zone.js"],
+            "browser": "src/main.ts",
+            "tsConfig": "tsconfig.json",
+            "inlineStyleLanguage": "scss",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "src/assets",
+                "output": "assets"
+              }
+            ],
+            "styles": ["src/styles.scss"],
+            "scripts": []
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "500kB",
+                  "maximumError": "1MB"
+                }
+              ],
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true,
+              "namedChunks": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular-architects/native-federation:build",
+          "options": {
+            "target": "shell-app:_devserver:development",
+            "dev": true,
+            "port": 4200,
+            "open": false
+          }
+        },
+        "_devserver": {
+          "builder": "@angular-devkit/build-angular:dev-server",
+          "options": {
+            "buildTarget": "shell-app:_esbuild:development"
+          },
+          "configurations": {
+            "production": {
+              "buildTarget": "shell-app:_esbuild:production"
+            },
+            "development": {
+              "buildTarget": "shell-app:_esbuild:development"
+            }
+          },
+          "defaultConfiguration": "development"
+        }
+      }
+    }
+  },
+  "cli": {
+    "analytics": "1ff91000-ea2c-4417-a7ad-595d6d4abe7a"
+  }
+}

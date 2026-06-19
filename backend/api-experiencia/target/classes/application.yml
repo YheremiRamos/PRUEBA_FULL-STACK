@@ -1,0 +1,39 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-experiencia
+  webflux:
+    base-path: /
+
+app:
+  jwt:
+    secret: pichincha2024-yheremir-ramos-secret-key-minimum-256-bits-required-here
+    expiration-ms: 3600000
+  support-api:
+    base-url: http://localhost:8081
+  gorest:
+    base-url: https://gorest.co.in
+    token: a77fbdab0c28a07d5ad31b0d9542dddbb56a6cfd97b1357c3710a669c0c92e81
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  level:
+    com.yheremiramos: DEBUG
+    org.springframework.security: INFO

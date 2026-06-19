@@ -1,0 +1,109 @@
+<div class="dashboard">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-logo">BP</span>
+      <span>Banco Pichincha</span>
+    </div>
+    <nav class="nav">
+      <a routerLink="/dashboard" class="nav-link active">Dashboard</a>
+      <a routerLink="/history" class="nav-link">Historial</a>
+      <a routerLink="/conversor" class="nav-link">Conversor</a>
+    </nav>
+    <div class="user-area">
+      <span class="username">{{ username() }}</span>
+      <button class="btn btn-outline" (click)="logout()">Salir</button>
+    </div>
+  </header>
+
+  <main class="content">
+    <div class="page-title">
+      <h2>Bienvenido, {{ username() }}</h2>
+      <p>Plataforma de tipo de cambio — Banco Pichincha</p>
+    </div>
+
+    <div class="grid-layout">
+      <!-- User profile card -->
+      <div class="card user-card">
+        <h3>Mi Perfil (GoRest)</h3>
+        @if (userLoading()) {
+          <div class="skeleton-lines">
+            <div class="skeleton"></div>
+            <div class="skeleton short"></div>
+          </div>
+        } @else if (user()) {
+          <div class="user-info">
+            <div class="avatar">{{ user()!.name.charAt(0) }}</div>
+            <div>
+              <p class="name">{{ user()!.name }}</p>
+              <p class="email">{{ user()!.email }}</p>
+              <div class="tags">
+                <span class="tag">{{ user()!.gender }}</span>
+                <span [class]="'tag tag-' + user()!.status">{{ user()!.status }}</span>
+              </div>
+            </div>
+          </div>
+        } @else {
+          <p class="no-data">Perfil externo no disponible (userId={{ userId() }})</p>
+        }
+      </div>
+
+      <!-- Quick action card -->
+      <div class="card action-card">
+        <h3>Realizar Tipo de Cambio</h3>
+        <p class="action-desc">Convierte entre USD, PEN, EUR, COP, MXN, BRL y GBP al instante con tasas actualizadas.</p>
+        <a routerLink="/conversor" class="btn btn-primary">Ir al Conversor →</a>
+        <div class="stats">
+          <div class="stat">
+            <span class="stat-num">{{ operaciones().length }}</span>
+            <span class="stat-label">operaciones recientes</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent operations -->
+    <div class="card ops-card">
+      <div class="card-header">
+        <h3>Últimas Operaciones</h3>
+        <a routerLink="/history" class="link-ver-mas">Ver todo →</a>
+      </div>
+      @if (opsLoading()) {
+        <div class="loading-text">Cargando operaciones...</div>
+      } @else if (operaciones().length === 0) {
+        <div class="empty">
+          No tienes operaciones aún.
+          <a routerLink="/conversor" class="link-conversor">¡Realiza tu primera conversión!</a>
+        </div>
+      } @else {
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Usuario</th>
+                <th>Origen</th>
+                <th></th>
+                <th>Destino</th>
+                <th>Tasa</th>
+                <th>Fecha</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (op of operaciones(); track op.id) {
+                <tr>
+                  <td class="id">{{ op.id }}</td>
+                  <td class="name">{{ op.nombreUsuario }}</td>
+                  <td class="monto-from">{{ formatMonto(op.montoInicial) }} <span class="moneda">{{ op.monedaOrigen }}</span></td>
+                  <td class="arrow">→</td>
+                  <td class="monto-to">{{ formatMonto(op.montoFinal) }} <span class="moneda dest">{{ op.monedaDestino }}</span></td>
+                  <td class="tasa">x{{ op.tipoCambio }}</td>
+                  <td class="date">{{ op.fechaProceso | date:'dd/MM/yy HH:mm' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+  </main>
+</div>

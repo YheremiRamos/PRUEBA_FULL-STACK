@@ -1,0 +1,491 @@
+{
+  "info": {
+    "_postman_id": "pichincha-reto-yheremir-v3",
+    "name": "Banco Pichincha — Tipo de Cambio | YheremiRamos",
+    "description": "Reto Full Stack: api-experiencia (8080) + api-soporte (8081).\nFlujo: Login → Tipo de Cambio → Auditoría de Operaciones.\nAutor: YheremiRamos",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "BASE_EXP", "value": "http://localhost:8080", "description": "API Experiencia" },
+    { "key": "BASE_SOP", "value": "http://localhost:8081", "description": "API Soporte" },
+    { "key": "TOKEN",    "value": "", "description": "JWT — se setea automáticamente al hacer login" }
+  ],
+  "item": [
+    {
+      "name": "1 — AUTH",
+      "item": [
+        {
+          "name": "Login (yheremir) → guarda TOKEN",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.success) {",
+                  "  pm.collectionVariables.set('TOKEN', res.data.token);",
+                  "  pm.test('Login OK — token guardado', () => pm.expect(res.data.token).to.be.a('string'));",
+                  "  pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"yheremir\",\n  \"password\": \"Pichincha2024!\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{BASE_EXP}}/api/auth/login",
+              "host": ["{{BASE_EXP}}"],
+              "path": ["api", "auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Login (admin) → guarda TOKEN",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.success) {",
+                  "  pm.collectionVariables.set('TOKEN', res.data.token);",
+                  "  pm.test('Login OK — token guardado', () => pm.expect(res.data.token).to.be.a('string'));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"admin123\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{BASE_EXP}}/api/auth/login",
+              "host": ["{{BASE_EXP}}"],
+              "path": ["api", "auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Login inválido → espera 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Rechazado correctamente', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"hacker\",\n  \"password\": \"wrong\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{BASE_EXP}}/api/auth/login",
+              "host": ["{{BASE_EXP}}"],
+              "path": ["api", "auth", "login"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2 — TIPO DE CAMBIO (api-experiencia :8080)",
+      "item": [
+        {
+          "name": "Realizar cambio USD → PEN (yheremir)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{TOKEN}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": 8512080,\n  \"monto\": 100.00,\n  \"monedaOrigen\": \"USD\",\n  \"monedaDestino\": \"PEN\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{BASE_EXP}}/api/tipo-cambio",
+              "host": ["{{BASE_EXP}}"],
+              "path": ["api", "tipo-cambio"]
+            }
+          }
+        },
+        {
+          "name": "Realizar cambio EUR → USD (admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{TOKEN}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": 8512076,\n  \"monto\": 500.00,\n  \"monedaOrigen\": \"EUR\",\n  \"monedaDestino\": \"USD\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{BASE_EXP}}/api/tipo-cambio",
+              "host": ["{{BASE_EXP}}"],
+              "path": ["api", "tipo-cambio"]
+            }
+          }
+        },
+        {
+          "name": "Realizar cambio USD → COP",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{TOKEN}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": 8512080,\n  \"monto\": 200.00,\n  \"monedaOrigen\": \"USD\",\n  \"monedaDestino\": \"COP\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{BASE_EXP}}/api/tipo-cambio",
+              "host": ["{{BASE_EXP}}"],
+              "path": ["api", "tipo-cambio"]
+            }
+          }
+        },
+        {
+          "name": "Realizar cambio USD → EUR",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{TOKEN}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": 8512080,\n  \"monto\": 1000.00,\n  \"monedaOrigen\": \"USD\",\n  \"monedaDestino\": \"EUR\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{BASE_EXP}}/api/tipo-cambio",
+              "host": ["{{BASE_EXP}}"],
+              "path": ["api", "tipo-cambio"]
+            }
+          }
+        },
+        {
+          "name": "Par no registrado → espera 404 (USD → JPY)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{TOKEN}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": 8512080,\n  \"monto\": 100.00,\n  \"monedaOrigen\": \"USD\",\n  \"monedaDestino\": \"JPY\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{BASE_EXP}}/api/tipo-cambio",
+              "host": ["{{BASE_EXP}}"],
+              "path": ["api", "tipo-cambio"]
+            }
+          }
+        },
+        {
+          "name": "Sin token → espera 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Bloqueado sin JWT', () => pm.expect(pm.response.code).to.be.oneOf([401, 403]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": 8512080,\n  \"monto\": 100.00,\n  \"monedaOrigen\": \"USD\",\n  \"monedaDestino\": \"PEN\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{BASE_EXP}}/api/tipo-cambio",
+              "host": ["{{BASE_EXP}}"],
+              "path": ["api", "tipo-cambio"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3 — OPERACIONES (api-experiencia :8080)",
+      "item": [
+        {
+          "name": "Listar todas las operaciones (proxy → soporte)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{TOKEN}}" }
+            ],
+            "url": {
+              "raw": "{{BASE_EXP}}/api/operaciones",
+              "host": ["{{BASE_EXP}}"],
+              "path": ["api", "operaciones"]
+            }
+          }
+        },
+        {
+          "name": "Operaciones del usuario yheremir (8512080)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{TOKEN}}" }
+            ],
+            "url": {
+              "raw": "{{BASE_EXP}}/api/operaciones/usuario/8512080",
+              "host": ["{{BASE_EXP}}"],
+              "path": ["api", "operaciones", "usuario", "8512080"]
+            }
+          }
+        },
+        {
+          "name": "Operaciones del usuario admin (8512076)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{TOKEN}}" }
+            ],
+            "url": {
+              "raw": "{{BASE_EXP}}/api/operaciones/usuario/8512076",
+              "host": ["{{BASE_EXP}}"],
+              "path": ["api", "operaciones", "usuario", "8512076"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4 — TASAS DE CAMBIO (api-soporte :8081)",
+      "item": [
+        {
+          "name": "Listar todas las tasas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_SOP}}/api/tipo-cambio",
+              "host": ["{{BASE_SOP}}"],
+              "path": ["api", "tipo-cambio"]
+            }
+          }
+        },
+        {
+          "name": "Buscar tasa USD → PEN",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_SOP}}/api/tipo-cambio/buscar?origen=USD&destino=PEN",
+              "host": ["{{BASE_SOP}}"],
+              "path": ["api", "tipo-cambio", "buscar"],
+              "query": [
+                { "key": "origen", "value": "USD" },
+                { "key": "destino", "value": "PEN" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Buscar tasa EUR → USD",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_SOP}}/api/tipo-cambio/buscar?origen=EUR&destino=USD",
+              "host": ["{{BASE_SOP}}"],
+              "path": ["api", "tipo-cambio", "buscar"],
+              "query": [
+                { "key": "origen", "value": "EUR" },
+                { "key": "destino", "value": "USD" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Registrar nueva tasa (USD → JPY)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"monedaOrigen\": \"USD\",\n  \"monedaDestino\": \"JPY\",\n  \"tasa\": 149.50\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{BASE_SOP}}/api/tipo-cambio",
+              "host": ["{{BASE_SOP}}"],
+              "path": ["api", "tipo-cambio"]
+            }
+          }
+        },
+        {
+          "name": "Actualizar tasa ID 1 (USD → PEN)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tasa\": 3.82\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{BASE_SOP}}/api/tipo-cambio/1",
+              "host": ["{{BASE_SOP}}"],
+              "path": ["api", "tipo-cambio", "1"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5 — AUDITORÍA OPERACIONES (api-soporte :8081)",
+      "item": [
+        {
+          "name": "Listar todas las operaciones",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_SOP}}/api/operaciones",
+              "host": ["{{BASE_SOP}}"],
+              "path": ["api", "operaciones"]
+            }
+          }
+        },
+        {
+          "name": "Operaciones del usuario yheremir (8512080)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_SOP}}/api/operaciones/usuario/8512080",
+              "host": ["{{BASE_SOP}}"],
+              "path": ["api", "operaciones", "usuario", "8512080"]
+            }
+          }
+        },
+        {
+          "name": "Operaciones del usuario admin (8512076)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_SOP}}/api/operaciones/usuario/8512076",
+              "host": ["{{BASE_SOP}}"],
+              "path": ["api", "operaciones", "usuario", "8512076"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6 — GOREST USUARIOS (api-experiencia :8080)",
+      "item": [
+        {
+          "name": "Perfil GoRest — yheremir (8512080)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{TOKEN}}" }
+            ],
+            "url": {
+              "raw": "{{BASE_EXP}}/api/users/8512080",
+              "host": ["{{BASE_EXP}}"],
+              "path": ["api", "users", "8512080"]
+            }
+          }
+        },
+        {
+          "name": "Perfil GoRest — admin (8512076)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{TOKEN}}" }
+            ],
+            "url": {
+              "raw": "{{BASE_EXP}}/api/users/8512076",
+              "host": ["{{BASE_EXP}}"],
+              "path": ["api", "users", "8512076"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "7 — HEALTH CHECKS",
+      "item": [
+        {
+          "name": "api-experiencia health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_EXP}}/actuator/health",
+              "host": ["{{BASE_EXP}}"],
+              "path": ["actuator", "health"]
+            }
+          }
+        },
+        {
+          "name": "api-soporte health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_SOP}}/actuator/health",
+              "host": ["{{BASE_SOP}}"],
+              "path": ["actuator", "health"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

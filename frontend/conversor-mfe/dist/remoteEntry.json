@@ -1,0 +1,10 @@
+{
+  "name": "conversor",
+  "shared": [],
+  "exposes": [
+    {
+      "key": "./ConversorApp",
+      "outFileName": "assets/__federation_expose_ConversorApp-BelUi_Xs.js"
+    }
+  ]
+}

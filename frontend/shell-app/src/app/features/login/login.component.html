@@ -1,0 +1,63 @@
+<div class="login-page">
+  <div class="login-left">
+    <div class="brand">
+      <div class="brand-logo">BP</div>
+      <div>
+        <h1>Banco Pichincha</h1>
+        <p>Portal de Gestión</p>
+      </div>
+    </div>
+
+    <canvas #robotCanvas class="robot-canvas"></canvas>
+
+    <p class="tagline">Tu asistente digital está listo para ayudarte</p>
+  </div>
+
+  <div class="login-right">
+    <div class="login-card">
+      <h2>Iniciar Sesión</h2>
+      <p class="subtitle">Ingresa tus credenciales para continuar</p>
+
+      @if (error()) {
+        <div class="alert-error">{{ error() }}</div>
+      }
+
+      <div class="form-group">
+        <label>Usuario</label>
+        <input
+          type="text"
+          placeholder="yheremir"
+          [value]="username()"
+          (input)="onUsernameChange($any($event.target).value)"
+          [disabled]="loading()"
+        />
+      </div>
+
+      <div class="form-group">
+        <label>Contraseña</label>
+        <input
+          type="password"
+          placeholder="••••••••"
+          [value]="password()"
+          (input)="onPasswordChange($any($event.target).value)"
+          (keyup.enter)="submit()"
+          [disabled]="loading()"
+        />
+      </div>
+
+      <button class="btn-login" [disabled]="!canSubmit()" (click)="submit()">
+        @if (loading()) {
+          <span class="spinner"></span> Verificando...
+        } @else {
+          Ingresar
+        }
+      </button>
+
+      <div class="credentials-hint">
+        <p>Usuarios de prueba:</p>
+        <code>yheremir / Pichincha2024!</code><br>
+        <code>admin / admin123</code>
+      </div>
+    </div>
+  </div>
+</div>
